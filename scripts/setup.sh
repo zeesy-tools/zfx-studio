@@ -12,7 +12,7 @@ if ! { [ -x "$VENV"/bin/python ] && "$VENV"/bin/python -c "$NEED" 2>/dev/null; }
     command -v $v >/dev/null && $v -c 'import sys; sys.exit(not (3, 9) <= sys.version_info[:2] <= (3, 12))' 2>/dev/null && { PY=$v; break; }
   done
   mkdir -p "$(dirname "$VENV")"
-  echo "Installing (about 850 MB in $VENV, a few minutes)..."
+  echo "Installing (about 950 MB in $VENV, a few minutes)..."
   if [ -n "$PY" ]; then
     [ -x "$VENV"/bin/python ] || "$PY" -m venv "$VENV"
     "$VENV"/bin/python -m pip --version >/dev/null 2>&1 || "$VENV"/bin/python -m ensurepip -U >/dev/null
