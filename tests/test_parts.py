@@ -143,5 +143,21 @@ class Parts(unittest.TestCase):
         self.assertFalse(rows["size"])
 
 
+class Misheard(unittest.TestCase):
+    def line(self, text, p):
+        return [{"word": w, "start": i * 0.4, "end": i * 0.4 + 0.3, "p": p} for i, w in enumerate(text.split())]
+
+    def test_doubted_words_never_become_titles(self):
+        from zfx import director
+        loud = [1.0, 2.0, 1.0, 1.0]
+        self.assertTrue(director.moments(self.line("yeh bohat khaas din", 0.9), loud))
+        self.assertFalse(director.moments(self.line("yeh bohat khaas din", 0.2), loud))
+
+    def test_number_keeps_its_unit_and_is_not_a_discount(self):
+        from zfx import director
+        m = [x for x in director.moments(self.line("offer of 50 crores", 0.9), [1.0] * 4) if x["kind"] == "number"][0]
+        self.assertEqual((m["text"], m["offer"]), ("50 crores", False))
+
+
 if __name__ == "__main__":
     unittest.main()
