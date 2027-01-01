@@ -44,6 +44,17 @@ def doctor():
     return 0 if ok else 1
 
 
+def beside_plan(v, folder):
+    """File names in a plan may be relative to the plan itself, not only to the current folder."""
+    if isinstance(v, dict):
+        return {k: beside_plan(x, folder) for k, x in v.items()}
+    if isinstance(v, list):
+        return [beside_plan(x, folder) for x in v]
+    if isinstance(v, str) and "." in v and len(v) < 2000:
+        return "|".join(str((folder / x).resolve()) if x and not Path(x).expanduser().exists() and (folder / x).is_file() else x for x in v.split("|"))
+    return v
+
+
 def join(args):
     """Concatenate clips with ffmpeg's own xfade transitions."""
     infos = [probe(c) for c in args.clips]
@@ -78,7 +89,7 @@ LEVELS = ["light", "normal", "strong"]
 
 def read_plan(path):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        return beside_plan(json.loads(Path(path).read_text(encoding="utf-8")), Path(path).parent)
     except (OSError, ValueError) as e:
         raise ZfxError(f"Cannot read plan {path}: {e}")
 
@@ -302,7 +313,7 @@ def main(argv=None):
             print(json.dumps({k: v for k, v in s.items() if k != "fn"}, indent=1))
         elif args.cmd == "render":
             try:
-                plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
+                plan = beside_plan(json.loads(Path(args.plan).read_text(encoding="utf-8")), Path(args.plan).parent)
             except (OSError, ValueError) as e:
                 raise ZfxError(f"Cannot read plan {args.plan}: {e}")
             stills = [float(x) for x in args.stills.split(",")] if args.stills else None

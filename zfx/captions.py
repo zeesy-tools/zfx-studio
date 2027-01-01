@@ -74,7 +74,7 @@ def load_words(src):
         if not s:
             continue
         try:
-            out.append({"word": T.check_text(s), "start": float(w["start"]), "end": float(w["end"]), **({k: w[k] for k in ("eos", "p") if w.get(k)})})
+            out.append({"word": T.check_text(s), "start": float(w["start"]), "end": float(w["end"]), **({k: w[k] for k in ("eos", "p") if w.get(k) is not None})})
         except (KeyError, ValueError, TypeError):
             raise ZfxError(f"Every caption word needs start and end times. Bad entry: {w}")
     return sorted(out, key=lambda w: w["start"])

@@ -1,5 +1,6 @@
 """Sound effects made with maths (no recordings, no downloads) and the final sound mix with music ducking."""
 import math
+import re
 import wave
 from functools import lru_cache
 from pathlib import Path
@@ -276,9 +277,9 @@ def track(evs, total, path):
 
 
 VOICE = {
-    "light": "highpass=f=70,afftdn=nr=8:nf=-35:tn=1",
-    "normal": "highpass=f=80,afftdn=nr=14:nf=-32:tn=1,deesser=i=0.3,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160:makeup=1.5,equalizer=f=3000:t=q:w=1.2:g=1.5",
-    "strong": "highpass=f=90,afftdn=nr=24:nf=-28:tn=1,anlmdn=s=0.0005,deesser=i=0.4,acompressor=threshold=-22dB:ratio=3:attack=6:release=180:makeup=2,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=2",
+    "light": "highpass=f=70,afftdn=nr=8:nf=-35",
+    "normal": "highpass=f=80,afftdn=nr=18:nf=-30,deesser=i=0.3,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160:makeup=1.5,equalizer=f=3000:t=q:w=1.2:g=1.5",
+    "strong": "highpass=f=90,afftdn=nr=24:nf=-28,anlmdn=s=0.0005,deesser=i=0.4,acompressor=threshold=-22dB:ratio=3:attack=6:release=180:makeup=2,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=2",
 }
 
 
@@ -327,3 +328,16 @@ def mix_args(plan, src, has_voice, sfx_wav, total, first=1):
         return [], "", []
     fc.append("".join(tracks) + f"amix=inputs={len(tracks)}:duration=longest:normalize=0,alimiter=limit=0.84:level=disabled,apad,atrim=0:{total:.4f}[a]")
     return ins, ";".join(fc), ["-map", "[a]", "-c:a", "aac", "-b:a", "192k"]
+
+
+def level(video, target=-15.0):
+    """Bring the finished mix to the usual social media loudness when it is off by more than 1.5 LU; peaks are held down. The picture is not touched."""
+    err = run(["ffmpeg", "-hide_banner", "-i", str(video), "-vn", "-af", "ebur128", "-f", "null", "-"]).stderr.decode(errors="replace").split("Summary:")[-1]
+    m = re.search(r"I:\s+(-?[\d.]+) LUFS", err)
+    if not m or float(m[1]) < -45 or abs(target - float(m[1])) <= 1.5:
+        return
+    gain = min(12.0, target - float(m[1]))
+    tmp = video.with_suffix(".level.mp4")
+    run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-c:v", "copy", "-af", f"volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled,aresample=48000",
+         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)])
+    tmp.replace(video)

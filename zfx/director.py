@@ -48,6 +48,15 @@ def plain(w):
     return re.sub(r"[^\w%$.,-]", "", w.lower()).strip(".,")
 
 
+def sure(words, mean=0.6, least=0.3):
+    """Was this line heard well enough to put it up large? A misheard title is worse than none. Words from an .srt carry no doubt."""
+    p = [1.0 if w.get("p") is None else w["p"] for w in words]
+    return bool(p) and min(p) >= least and sum(p) / len(p) >= mean
+
+
+UNIT = set("hazaar hazar thousand lakh lac lakhs million crore crores karor billion arab".split())
+
+
 def clean_line(words, most=7):
     return " ".join(w["word"] for w in words[:most]).strip(" ,.-")
 
@@ -84,20 +93,21 @@ def moments(words, loud):
         said, first = " ".join(w["word"] for w in ph), plain(ph[0]["word"])
         for i, w in enumerate(ph):
             p = plain(w["word"])
-            if NUMBER.fullmatch(p) and (len(re.sub(r"\D", "", p)) >= 2 or p.endswith(("%", "k", "m", "+"))) and not re.fullmatch(r"(19|20)\d\d", p):
+            if NUMBER.fullmatch(p) and (len(re.sub(r"\D", "", p)) >= 2 or p.endswith(("%", "k", "m", "+"))) and not re.fullmatch(r"(19|20)\d\d", p) and sure([w]):
                 nxt = [x["word"] for x in ph[i + 1:i + 4]]
-                out.append({"at": w["start"], "end": ph[-1]["end"], "kind": "number", "text": w["word"].strip(".,"), "label": " ".join(nxt).strip(" ,."), "offer": any(plain(x["word"]) in OFFER for x in words if -9 < x["start"] - w["start"] < 3), "why": f'number said: "{w["word"]}"'})
-            if p in STICKER_OF:
+                unit = nxt.pop(0).strip(".,") if nxt and plain(nxt[0]) in UNIT else ""
+                out.append({"at": w["start"], "end": ph[-1]["end"], "kind": "number", "text": (w["word"].strip(".,") + " " + unit).strip(), "label": " ".join(nxt).strip(" ,."), "offer": not unit and any(plain(x["word"]) in OFFER for x in words if -9 < x["start"] - w["start"] < 3), "why": f'number said: "{w["word"]}"'})
+            if p in STICKER_OF and sure([w]):
                 out.append({"at": w["start"], "end": w["end"], "kind": "sticker", "text": STICKER_OF[p], "why": f'"{w["word"]}" is said'})
-        if said.rstrip().endswith(("?", "؟")) or (first in ASK and len(ph) <= 12):
+        if sure(ph) and (said.rstrip().endswith(("?", "؟")) or (first in ASK and len(ph) <= 12)):
             out.append({"at": ph[0]["start"], "end": ph[-1]["end"], "kind": "question", "text": said, "why": "a question is asked"})
         k = max(strength[id(w)] for w in ph)
-        if 3 <= len(ph) <= 9 and k > 1.35:
+        if 3 <= len(ph) <= 9 and k > 1.35 and sure(ph):
             out.append({"at": ph[0]["start"], "end": ph[-1]["end"], "kind": "strong", "text": said, "force": k, "why": f"said with force ({k:.1f}x louder than around it)"})
     run = []  # first ... second ... third
     for ph in lines:
         n = next((ORDINAL[plain(w["word"])] for w in ph[:4] if plain(w["word"]) in ORDINAL), None)
-        if n == len(run) + 1:
+        if n == len(run) + 1 and sure(ph, 0.5, 0.15):
             rest = [w for w in ph if plain(w["word"]) not in ORDINAL and plain(w["word"]) not in STOP] or ph
             run.append({"at": ph[0]["start"], "end": ph[-1]["end"], "text": clean_line(rest, 4)})
     if len(run) >= 3:
@@ -107,7 +117,7 @@ def moments(words, loud):
 
 def hook(words, loud, dur):
     """The strongest short line in the first part, in the speaker's own words."""
-    early = [p for p in CUT.phrases(words) if p[0]["start"] < max(8.0, dur * 0.25) and 2 < len(p) <= 12 and not {plain(w["word"]) for w in p} & GREET]
+    early = [p for p in CUT.phrases(words) if p[0]["start"] < max(8.0, dur * 0.25) and 2 < len(p) <= 12 and not {plain(w["word"]) for w in p} & GREET and sure(p)]
     if not early:
         return ""
     strength = {id(w): k for w, k in zip(words, loud)}

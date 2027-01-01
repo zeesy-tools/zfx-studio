@@ -57,7 +57,9 @@ def pairs(c, key, n=6):
 
 
 def lines_of(c, s, size, max_w):
-    """Words split into lines that fit, without drawing them."""
+    """Words split into lines that fit, without drawing them. "|" forces a new line."""
+    if "|" in str(s):
+        return [r for part in str(s).split("|") for r in lines_of(c, part, size, max_w)]
     out, cur, w = [], [], 0
     for word in str(s).split():
         ww = T.word_image(word, size, (255, 255, 255, 255), lang=c.lang)[0].width + size * 0.24
@@ -87,7 +89,7 @@ def hook_title(frame, c):
     if not s.strip():
         return frame
     if style == "one_word":
-        words = s.split()
+        words = s.replace("|", " ").split()
         per = max(0.18, c.dur * 0.85 / len(words))
         i = min(len(words) - 1, int(c.lt / per))
         im = cache(c, f"w{i}", lambda: text(c, words[i], size * 1.9, main if i % 2 else ink_, c.W * 0.9, max(2, int(7 * u))))
@@ -96,7 +98,7 @@ def hook_title(frame, c):
 
     def build():
         if style == "poster":  # every line is stretched to the same width
-            words = s.split()
+            words = s.replace("|", " ").split()
             n = max(1, round(len(words) / 2)) if len(words) > 2 else len(words)
             cut = [words[round(i * len(words) / n):round((i + 1) * len(words) / n)] for i in range(n)]
             out = []

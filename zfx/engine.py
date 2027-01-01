@@ -373,6 +373,8 @@ def render(plan, out, cache=None, quality=None, chunk_s=4.0, stills=None, log=la
     cmd += (["-filter_complex", graph] if graph else []) + ["-map", "0:v", *maps]
     run(cmd + ["-c:v", "copy", "-movflags", "+faststart", str(tmp_out)])
     out.parent.mkdir(parents=True, exist_ok=True)
+    if graph and plan.get("normalize", True):
+        sound.level(tmp_out)
     shutil.move(str(tmp_out), out)
     face_over = None
     if caps and caps.boxes:

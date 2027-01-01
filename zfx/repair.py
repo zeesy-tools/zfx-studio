@@ -6,7 +6,7 @@ import numpy as np
 from .core import ZfxError, even, filters, probe, read_frames, run, tonemap_vf
 from .sound import voice_chain
 
-LEVELS = {"light": (8, 1.5), "normal": (14, 3.0), "strong": (24, 5.0)}  # (stabilise smoothing in frames, denoise)
+LEVELS = {"light": (8, 4.0, 0.05, 0.15), "normal": (14, 6.0, 0.1, 0.3), "strong": (24, 10.0, 0.2, 0.8)}  # stabilise smoothing in frames; denoise: inside the frame, over time (two limits)
 
 
 def measure(video, seconds=12.0):
@@ -51,18 +51,20 @@ def repair(video, out, stabilize=None, denoise=None, voice=None):
     info = probe(video)
     done, vf = [], []
     tone = tonemap_vf(info).rstrip(",")
-    if tone:
-        vf.append(tone)
-        done.append("HDR to normal colour")
     with tempfile.TemporaryDirectory() as tmp:
         if denoise:
-            k = LEVELS[denoise][1]
-            vf.append(f"hqdn3d={k}:{k * 0.75}:{k * 1.5}:{k * 1.1}")
+            _, k, near, far = LEVELS[denoise]  # averages each point over time where little moves, then smooths lightly inside the frame
+            vf.append("atadenoise=" + "".join(f"{i}a={near}:{i}b={far}:" for i in range(3)) + f"s=9,hqdn3d={k}:{k * 0.75}:{k * 1.5}:{k * 1.1}")
             done.append(f"picture noise ({denoise})")
+        if tone:  # after the noise filter: brightening HDR first makes the grain several times stronger
+            vf.append(tone)
+            done.append("HDR to normal colour")
         if stabilize:
             smooth = LEVELS[stabilize][0]
             if {"vidstabdetect", "vidstabtransform"} <= filters():
-                run(["ffmpeg", "-v", "error", "-y", "-i", str(Path(video).resolve()), "-an", "-vf", "vidstabdetect=shakiness=6:accuracy=12:result=shake.trf", "-f", "null", "-"], cwd=tmp)
+                # the default binary file cannot be read back by some vid.stab builds; older builds only know text and lack the option
+                text = ":fileformat=ascii" if b"fileformat" in run(["ffmpeg", "-hide_banner", "-h", "filter=vidstabdetect"]).stdout else ""
+                run(["ffmpeg", "-v", "error", "-y", "-i", str(Path(video).resolve()), "-an", "-vf", f"vidstabdetect=shakiness=6:accuracy=12{text}:result=shake.trf", "-f", "null", "-"], cwd=tmp)
                 vf.append(f"vidstabtransform=input=shake.trf:smoothing={smooth}:optzoom=1:interpol=bicubic,unsharp=5:5:0.4:3:3:0.2")
             else:
                 vf.append("deshake=rx=32:ry=32:edge=mirror,crop=iw*0.95:ih*0.95")
