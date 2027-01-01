@@ -1,0 +1,8 @@
+{
+  "name": "zfx-studio",
+  "description": "ZFX Studio, a local video editor for Claude Code.",
+  "owner": { "name": "Muhammad Zeeshan" },
+  "plugins": [
+    { "name": "zfx-studio", "source": "./", "description": "Edit videos on your own computer with Claude Code: captions, effects, cuts and sound, storyboard first." }
+  ]
+}

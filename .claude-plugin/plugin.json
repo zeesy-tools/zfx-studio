@@ -1,0 +1,9 @@
+{
+  "name": "zfx-studio",
+  "description": "Edit videos on your own computer: captions in English, Roman Urdu and Urdu, 132 effects, silence cuts, sound. Storyboard first, no API key.",
+  "version": "0.6.0",
+  "author": { "name": "Muhammad Zeeshan" },
+  "license": "MIT",
+  "repository": "https://github.com/zeesy-tools/zfx-studio",
+  "skills": ["./"]
+}
