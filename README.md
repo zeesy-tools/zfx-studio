@@ -1,5 +1,7 @@
 # ZFX Studio
 
+[![tests](https://github.com/zeesy-tools/zfx-studio/actions/workflows/test.yml/badge.svg)](https://github.com/zeesy-tools/zfx-studio/actions/workflows/test.yml)
+
 A video editor for Claude Code that runs on your own computer. Say "edit my video": it repairs the footage, writes the
 captions, cuts the pauses, chooses the effects and shows you a storyboard. It renders only after you say yes.
 
@@ -28,7 +30,7 @@ Or as a plugin, inside Claude Code:
 Or by hand: `git clone https://github.com/zeesy-tools/zfx-studio && bash zfx-studio/install.sh`
 
 The first line puts the program in `~/zfx-studio` and links it into `~/.claude/skills`. Setup makes a private Python environment
-(about 850 MB) and ends with `READY`; with the plugin it runs on your first video. It needs Python 3.9 to 3.12, or [uv](https://docs.astral.sh/uv). If ffmpeg is missing, a private copy
+(about 950 MB) and ends with `READY`; with the plugin it runs on your first video. It is tested on Mac (Apple chip) and Linux, not on Windows, and needs Python 3.9 to 3.12, or [uv](https://docs.astral.sh/uv). If ffmpeg is missing, a private copy
 is added. The speech model (480 MB) downloads on first use; after that it works offline.
 
 Then open Claude Code and say: `edit my video ~/Desktop/clip.mp4`
@@ -64,6 +66,6 @@ Then open Claude Code and say: `edit my video ~/Desktop/clip.mp4`
 - It does not post to social media, generate video or remove objects.
 
 ## More
-[Coverage](docs/COVERAGE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Other projects](docs/COMPARISON.md) · [Third-party licences](THIRD_PARTY.md)
+[Coverage](docs/COVERAGE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Other projects](docs/COMPARISON.md) · [Third-party licences](THIRD_PARTY.md) · [Contributing](CONTRIBUTING.md)
 
 [More from ZeeSy Tools](https://github.com/zeesy-tools)

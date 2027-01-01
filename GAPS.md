@@ -46,7 +46,9 @@ Work list, in order. To resume: start at the first row that is not `built`.
 - **Fixed: voice clean-up** made hiss slightly worse. Speech now stands 13 dB further above the hiss (`tests/repair_measure.py`).
 - **Fixed: quiet exports.** A finished mix more than 1.5 LU from -15 LUFS is corrected.
 - **Fixed:** file names in a plan may be relative to the plan; `|` starts a new line in titles.
-- **Install:** the one-line install and the plugin install were run from a local copy, not yet from GitHub.
+- **Install:** the one-line install ran from GitHub with nothing prepared (951 MB, READY) and the plugin installed from GitHub.
+- **Other systems:** on every change GitHub installs from nothing and runs all tests on Linux (Python 3.9 and 3.12) and Mac (3.12).
+  These draw every effect, caption style and shape, but need no real face or speech.
 - 30 s final-quality demo, 1080x1920, nine shots: 136 s, 0.7 GB peak.
 - Long render: 87 s of a stage talk at 1080x1920 in 260 s, 0.8 GB peak, -15.2 LUFS, nothing dropped (planning it took another 237 s and 1.9 GB).
 
@@ -63,4 +65,5 @@ Work list, in order. To resume: start at the first row that is not `built`.
 3. **Real retakes** in real speech (only spoken by system voices so far); a poem's repeated line is offered as a retake, so always look before agreeing.
 4. **Object tracking and reframe** on people who walk about.
 5. **Most title, sticker, look and theme variations.** Only the default of each effect was looked at.
-6. **Another computer.** Also open: Python 3.9 to 3.11; the built-in ffmpeg fallback; Intel Mac, Linux, Windows.
+6. **Linux by eye:** it passes the tests, but nobody has edited a real video there. Linux may need `libgl1 libegl1 libgles2`.
+7. **Windows, Intel Mac,** and the built-in ffmpeg fallback.
