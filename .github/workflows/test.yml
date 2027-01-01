@@ -1,0 +1,32 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.9" }
+          - { os: ubuntu-latest, python: "3.12" }
+          - { os: macos-latest, python: "3.12" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Drawing libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq libgl1 libegl1 libgles2
+      - name: Install from nothing
+        run: |
+          python -m venv .venv
+          bash scripts/setup.sh
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Parts
+        run: .venv/bin/python -m unittest tests.test_parts
+      - name: Engine
+        run: .venv/bin/python -m unittest tests.test_engine
