@@ -1,0 +1,8 @@
+# Python 3.9 to 3.12. Keep the upper bounds. Licences: THIRD_PARTY.md
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+pillow>=11,<14
+mediapipe==0.10.21
+uharfbuzz>=0.45,<1
+freetype-py>=2.5,<3
+faster-whisper>=1.1,<2
