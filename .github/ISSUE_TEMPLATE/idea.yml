@@ -1,0 +1,11 @@
+name: Idea
+description: An effect, caption style or feature you need
+labels: [enhancement]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What are you trying to make?
+      description: Describe the video and the moment. Please do not ask for a copy of another product's design.
+    validations:
+      required: true
