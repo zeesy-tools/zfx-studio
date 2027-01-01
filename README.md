@@ -5,18 +5,31 @@ captions, cuts the pauses, chooses the effects and shows you a storyboard. It re
 
 Speaks English, Roman Urdu and Urdu. No API key, no paid service. MIT.
 
-> **Early version (0.5).** Every effect was rendered on a moving video in 9:16, 16:9 and 1:1 and looked at frame by frame, with one speaker.
+<p align="center"><img src="docs/demos/hero.gif" width="270" alt="A snowy mountain walk edited with ZFX Studio: title, word behind the person, captions, before and after"></p>
+
+[Watch the 30 second demo with sound](docs/demos/zfx-demo-30s.mp4). The graphics, sounds and music were all made by code from this project; the footage is the owner's own.
+
+| Words behind you | Captions | Transitions | Graphics |
+|---|---|---|---|
+| ![](docs/demos/behind-you.gif) | ![](docs/demos/captions.gif) | ![](docs/demos/transitions.gif) | ![](docs/demos/graphics.gif) |
+
+> **Early version (0.6).** Every effect was rendered on a moving video in 9:16, 16:9 and 1:1 and looked at frame by frame.
 > [GAPS.md](GAPS.md) lists what is still untested.
 
 ## Install
+One line in Terminal:
 
-    git clone https://github.com/zeesy-tools/zfx-studio
-    cd zfx-studio
-    bash install.sh
+    curl -fsSL https://raw.githubusercontent.com/zeesy-tools/zfx-studio/main/install.sh | bash
 
-This links the folder into `~/.claude/skills`, creates a private Python environment here (about 850 MB) and ends with
-`READY`. It needs Python 3.9 to 3.12, or [uv](https://docs.astral.sh/uv). If ffmpeg is missing, a copy is added inside
-this folder. The speech model (480 MB) downloads on first use; after that it works offline.
+Or as a plugin, inside Claude Code:
+
+    /plugin install zfx-studio --marketplace zeesy-tools/zfx-studio
+
+Or by hand: `git clone https://github.com/zeesy-tools/zfx-studio && bash zfx-studio/install.sh`
+
+The first line puts the program in `~/zfx-studio` and links it into `~/.claude/skills`. Setup makes a private Python environment
+(about 850 MB) and ends with `READY`; with the plugin it runs on your first video. It needs Python 3.9 to 3.12, or [uv](https://docs.astral.sh/uv). If ffmpeg is missing, a private copy
+is added. The speech model (480 MB) downloads on first use; after that it works offline.
 
 Then open Claude Code and say: `edit my video ~/Desktop/clip.mp4`
 
@@ -53,4 +66,4 @@ Then open Claude Code and say: `edit my video ~/Desktop/clip.mp4`
 ## More
 [Coverage](docs/COVERAGE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Other projects](docs/COMPARISON.md) · [Third-party licences](THIRD_PARTY.md)
 
-A [ZeeSy Tools](https://github.com/zeesy-tools) project.
+[More from ZeeSy Tools](https://github.com/zeesy-tools)

@@ -45,6 +45,7 @@ See what exists: `ZFX list`, `ZFX info <effect>`, `ZFX looks`, `themes`, `captio
              {"fx": "push", "start": 7.4},
              {"fx": "broll", "start": 9, "duration": 3, "params": {"file": "ring.mp4", "layout": "top"}}]}
 ```
+- File names may be relative to the plan. In titles `|` starts a new line.
 - Times are seconds in the input video. Use `clips: [{"file", "start", "end"}]` in place of `input` to join clips.
 - Two-shot transitions (push, slide_over, zoom_through, spin_cut, cloud_melt, ink_bloom, blinds, clock_wipe, film_burn, split_open, pixel_melt, shape_open,
   stretch_cut, wipe, iris) start exactly **on** a real cut. Others (flash, dip, whip, zoom_blur, glitch, light_sweep) are centred on it.

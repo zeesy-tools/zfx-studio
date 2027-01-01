@@ -34,17 +34,32 @@ Work list, in order. To resume: start at the first row that is not `built`.
 - One 8 s final-quality render, 1080x1920, two shots, captions and five effects: 10.4 s, 0.8 GB peak; `zfx check` found nothing wrong.
 - Found and fixed on real speech: lost speech after 11 s, mixed speech detected as English, speech cut out as silence, names leaking into the transcript.
 
+## Second round (1 January 2027)
+- **Voices:** four system voices reading a known English text (UK, US, Indian, South African accents): 98 to 100% of the words right, no word lost by cutting
+  (`tests/voices.py`). Four real recordings: an interview, a stage host, a poem in Urdu, a stage talk.
+- **Fixed: changing language.** An English question with an Urdu answer was all written down as English. Each stretch now gets its own language
+  (words the model doubted: 39 of 73 before, 10 of 107 after).
+- **Fixed: misheard titles.** Words the speech model doubted are no longer used for titles, stickers or cards, "offer of 50 crore" is no longer drawn
+  as a discount of 50, and letters of other languages that it writes when it hears noise are dropped.
+- **Fixed: stabiliser** failed with current vid.stab builds. Measured on added shake: 8.4 damaged, 0.15 to 0.29 repaired.
+- **Fixed: picture noise** filter did almost nothing. Added grain 1.45, now 0.47 after repair, no measured loss of sharpness; HDR noise is cleaned before the colour change.
+- **Fixed: voice clean-up** made hiss slightly worse. Speech now stands 13 dB further above the hiss (`tests/repair_measure.py`).
+- **Fixed: quiet exports.** A finished mix more than 1.5 LU from -15 LUFS is corrected.
+- **Fixed:** file names in a plan may be relative to the plan; `|` starts a new line in titles.
+- **Install:** the one-line install and the plugin install were run from a local copy, not yet from GitHub.
+- 30 s final-quality demo, 1080x1920, nine shots: 136 s, 0.7 GB peak.
+
 ## Known limits
 - In a tight close-up a word behind the person loses its middle letters. Use a full-body shot or a short title in front.
 - Person cut-outs are soft around hair and fast hands.
 
+- "Um" is cut only when the speech model writes it down; it left out 2 of 4.
+- Roman Urdu spelling of less common words is rule-made and often odd. `words.json` keeps the Urdu word next to it for correcting.
+
 ## Not tested yet
-1. **More voices and clips.** One speaker, one room. The transcript still needed hand corrections.
-2. **Motion and sound by eye and ear.** Timing, the 21 sounds and the ducking level have not been judged by a person watching.
-3. **Model download** on first use, and speech in pure English or Urdu script.
-4. **Cutting by ear:** clipped words at the joints; retakes found wrongly.
-5. **Repair:** stabilise, denoise, voice clean-up and HDR results have not been judged.
-6. **Object tracking and reframe** on people who walk about.
-7. **Most title, sticker, look and theme variations.** Only the default of each effect was looked at.
-8. **Long final renders** (over a minute) on 8 GB.
-9. **Another computer.** A fresh copy installed and rendered on the same Mac (114 s), but not on a different one. Also open: Python 3.9 to 3.11; the built-in ffmpeg fallback; Intel Mac, Linux, Windows.
+1. **By ear:** nobody has listened to the sounds, the ducking and the cut joints yet; they were only measured.
+2. **Model download** on first use.
+3. **Real retakes** in real speech (only spoken by system voices so far); a poem's repeated line is offered as a retake, so always look before agreeing.
+4. **Object tracking and reframe** on people who walk about.
+5. **Most title, sticker, look and theme variations.** Only the default of each effect was looked at.
+6. **Another computer.** Also open: Python 3.9 to 3.11; the built-in ffmpeg fallback; Intel Mac, Linux, Windows.
