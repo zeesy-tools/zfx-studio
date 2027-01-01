@@ -48,6 +48,7 @@ Work list, in order. To resume: start at the first row that is not `built`.
 - **Fixed:** file names in a plan may be relative to the plan; `|` starts a new line in titles.
 - **Install:** the one-line install and the plugin install were run from a local copy, not yet from GitHub.
 - 30 s final-quality demo, 1080x1920, nine shots: 136 s, 0.7 GB peak.
+- Long render: 87 s of a stage talk at 1080x1920 in 260 s, 0.8 GB peak, -15.2 LUFS, nothing dropped (planning it took another 237 s and 1.9 GB).
 
 ## Known limits
 - In a tight close-up a word behind the person loses its middle letters. Use a full-body shot or a short title in front.
