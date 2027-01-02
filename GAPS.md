@@ -52,7 +52,17 @@ Work list, in order. To resume: start at the first row that is not `built`.
 - 30 s final-quality demo, 1080x1920, nine shots: 136 s, 0.7 GB peak.
 - Long render: 87 s of a stage talk at 1080x1920 in 260 s, 0.8 GB peak, -15.2 LUFS, nothing dropped (planning it took another 237 s and 1.9 GB).
 
+## Version 0.7 (2 January 2027)
+- **New:** `montage` (cuts on the beat), `shorts` (passages of a long talk), `beats`, `cover`, `stock`, `profile`, `learn`, `history`, `tools`, four more styles, guides in `docs/guide`.
+- **Beat finder:** generated rhythms at 100, 120, 128 and 140 a minute: tempo within 2, beats within about 10 ms. At 72, 90 and 174 it counted double or half time.
+  In a finished 14 s montage of nine real clips and photos every cut was within 10 ms of a beat found in the finished sound.
+- **Shorts:** one real 7 minute stage talk, Urdu mixed with English: five passages, one taken to a storyboard. None was rendered to a final video.
+- **Fixed: Urdu written down as English.** In hall recordings the speech model took Urdu for English and translated it, so captions showed words nobody said, or left it out. Each nine seconds are now
+  judged by the model's own certainty and heard again as Urdu when it doubts. Three English accents still come out 98 to 100% right. Mixed talks take longer: 100 s took about 3.5 minutes with other work running.
+
 ## Known limits
+- The crop follows the largest face, even one on a screen behind the speaker.
+- Montage and shorts use rules: they do not understand pictures or meaning. Claude should look and read before you approve.
 - In a tight close-up a word behind the person loses its middle letters. Use a full-body shot or a short title in front.
 - Person cut-outs are soft around hair and fast hands.
 
@@ -60,6 +70,7 @@ Work list, in order. To resume: start at the first row that is not `built`.
 - Roman Urdu spelling of less common words is rule-made and often odd. `words.json` keeps the Urdu word next to it for correcting.
 
 ## Not tested yet
+0. **Stock search with a real key:** only the reading of the answers was tested. The four new styles were not rendered as full videos. Montage with songs without a clear beat.
 1. **By ear:** nobody has listened to the sounds, the ducking and the cut joints yet; they were only measured.
 2. **Model download** on first use.
 3. **Real retakes** in real speech (only spoken by system voices so far); a poem's repeated line is offered as a retake, so always look before agreeing.
