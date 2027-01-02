@@ -5,7 +5,7 @@ from . import __version__
 from .core import ASPECTS, QUALITY, ROOT, ZfxError, filters, probe, run
 from .effects import REGISTRY, ORDER
 from .intents import INTENTS, make_plan
-from . import engine
+from . import engine, home
 
 
 def doctor():
@@ -105,11 +105,11 @@ def extra_commands(sub):
     p = sub.add_parser("edit", help="raw video to storyboard: repair, transcribe, cut, choose effects; stops for approval")
     p.add_argument("video")
     p.add_argument("--out", help="working folder (default: <video name>-edit next to the video)")
-    p.add_argument("--lang", default="auto", choices=LANG)
+    p.add_argument("--lang", choices=LANG, help="default: your profile, else auto")
     p.add_argument("--model", help="speech model: tiny, base, small, turbo, medium")
     p.add_argument("--names", default="", help="names and brand words the speaker uses, to help spelling")
     p.add_argument("--words", help="your own .srt, .vtt or words.json instead of transcribing")
-    p.add_argument("--aspect", **shape)
+    p.add_argument("--aspect", choices=list(ASPECTS), help="default: the shape for your profile's platform, else 9:16")
     p.add_argument("--style", choices=list(STYLES))
     p.add_argument("--theme", choices=list(THEMES))
     for a, h in (("brand", "brand.json"), ("title", "opening title"), ("name", "speaker"), ("role", "speaker's role"), ("cta", "closing line"),
@@ -119,6 +119,38 @@ def extra_commands(sub):
     p.add_argument("--no-cut", action="store_true")
     p.add_argument("--no-fix", action="store_true")
     p.add_argument("--seed", type=int, default=7)
+    p = sub.add_parser("montage", help="clips and photos cut on the beat of a song, up to the storyboard")
+    p.add_argument("clips", nargs="+", help="files or folders")
+    p.add_argument("--music", required=True, help="a song you may use")
+    p.add_argument("--out", help="working folder (default: montage-edit next to the clips)")
+    p.add_argument("--length", type=float, default=30)
+    p.add_argument("--pace", default="normal", choices=["calm", "normal", "fast"])
+    p.add_argument("--start", type=float, help="second of the song to start at; left out, its strongest part")
+    p.add_argument("--keep-sound", action="store_true", help="keep the clips' own sound quietly under the song")
+    p.add_argument("--aspect", choices=list(ASPECTS))
+    p.add_argument("--style", choices=list(STYLES))
+    p.add_argument("--theme", choices=list(THEMES))
+    for a in ("brand", "title", "cta"):
+        p.add_argument("--" + a)
+    p.add_argument("--seed", type=int, default=7)
+    p = sub.add_parser("shorts", help="find the best passages of a long talk; --make takes them to storyboards")
+    p.add_argument("video")
+    p.add_argument("--make", metavar="WHICH", help="numbers from the list (1,3) or times (2:10-2:55)")
+    p.add_argument("--out", help="working folder (default: <video name>-shorts next to the video)")
+    p.add_argument("-n", type=int, default=5, help="how many to find")
+    p.add_argument("--min", type=float, default=20)
+    p.add_argument("--max", type=float, default=60)
+    p.add_argument("--lang", choices=LANG)
+    p.add_argument("--model")
+    p.add_argument("--names", default="")
+    p.add_argument("--words", help="your own .srt, .vtt or words.json")
+    p.add_argument("--aspect", choices=list(ASPECTS), help="default 9:16")
+    p.add_argument("--style", choices=list(STYLES))
+    p.add_argument("--theme", choices=list(THEMES))
+    for a in ("brand", "name", "role", "cta", "broll", "music"):
+        p.add_argument("--" + a)
+    p = sub.add_parser("beats", help="tempo, beat times and the strongest part of a song")
+    p.add_argument("song")
     p = sub.add_parser("storyboard", help="picture sheet and table for a plan")
     p.add_argument("plan")
     p.add_argument("out_dir")
@@ -163,15 +195,62 @@ def extra_commands(sub):
     p.add_argument("--export", metavar="FOLDER")
     p = sub.add_parser("brand", help="write a brand.json to fill in")
     p.add_argument("out")
+    p = sub.add_parser("profile", help="who you are and where you post; kept on this computer")
+    for a in home.FIELDS:
+        p.add_argument("--" + a, choices={"language": home.LANGS, "platform": tuple(home.PLATFORMS)}.get(a))
+    p = sub.add_parser("learn", help="remember a rule for every later video; without text, list the rules")
+    p.add_argument("rule", nargs="*")
+    p.add_argument("--forget", type=int, metavar="NUMBER")
+    sub.add_parser("history", help="your last finished videos and their looks")
+    p = sub.add_parser("tools", help="free add-ons: what each adds, and how to do without it")
+    p.add_argument("--add", metavar="NAME", help="run that tool's own install command")
+    p.add_argument("--markdown", action="store_true", help="the docs page")
+    p = sub.add_parser("key", help="save a free stock-video key (type it in your own terminal)")
+    p.add_argument("site", choices=["pexels", "pixabay"])
+    p = sub.add_parser("stock", help="find free stock clips; --to downloads them, named so that edit --broll can place them")
+    p.add_argument("words", help="what to look for, for example: mountain road")
+    p.add_argument("--to", metavar="FOLDER")
+    p.add_argument("-n", type=int, default=3)
+    p.add_argument("--aspect", **shape)
+    p = sub.add_parser("cover", help="a cover picture: the best frame with your words")
+    p.add_argument("video", help="best taken from the clean video, before captions")
+    p.add_argument("out")
+    p.add_argument("--title", default="", help="two or three words; | starts a new line")
+    p.add_argument("--at", type=float, help="second to use; left out, the sharpest frame with a face")
+    p.add_argument("--aspect", **shape)
+    p.add_argument("--theme", choices=list(THEMES))
+    p.add_argument("--brand")
+    p.add_argument("--style", default="blocks", choices=["rise", "outline", "blocks", "highlighter", "poster"])
+    p.add_argument("--size", type=float, default=128)
 
 
 def more(args):
     cmd = args.cmd
     if cmd == "edit":
         from .director import edit
-        v = Path(args.video).expanduser()
+        v, me = Path(args.video).expanduser(), home.profile()
+        args.lang = args.lang or me.get("language", "auto")
+        args.aspect = args.aspect or home.PLATFORMS.get(me.get("platform"), "9:16")
+        args.brand = args.brand or me.get("brand")
         show(edit(v, args.out or v.parent / f"{v.stem}-edit", args.lang, args.model, args.names, args.words, args.aspect, args.style, args.theme, args.brand, args.title,
                   args.name, args.role, args.cta, args.broll, args.music, not args.no_cut, not args.no_fix, args.retakes, args.seed, log=lambda m: print(m, file=sys.stderr)))
+    elif cmd == "montage":
+        from .montage import montage
+        me, first = home.profile(), Path(args.clips[0]).expanduser()
+        show(montage(args.clips, args.music, args.out or (first if first.is_dir() else first.parent) / "montage-edit", args.length, args.pace, args.start,
+                     args.aspect or home.PLATFORMS.get(me.get("platform"), "9:16"), args.style, args.theme, args.brand or me.get("brand"), args.title, args.cta, args.keep_sound, args.seed,
+                     log=lambda m: print(m, file=sys.stderr)))
+    elif cmd == "shorts":
+        from .shorts import shorts
+        v, me = Path(args.video).expanduser(), home.profile()
+        show(shorts(v, args.out or v.parent / f"{v.stem}-shorts", args.make, args.n, args.min, args.max, args.lang or me.get("language", "auto"), args.model, args.names, args.words,
+                    log=lambda m: print(m, file=sys.stderr), aspect=args.aspect or "9:16", style=args.style, theme=args.theme, brand=args.brand or me.get("brand"), name=args.name,
+                    role=args.role, cta=args.cta, broll=args.broll, music=args.music))
+    elif cmd == "beats":
+        from .beats import best_part, listen
+        song = listen(args.song)
+        show({**{k: song[k] for k in ("tempo", "steady", "duration")}, "strongest_15s_from": song["beats"][best_part(song, 15)], "strongest_30s_from": song["beats"][best_part(song, 30)],
+              "bars": [song["beats"][i] for i in song["bars"]], "beats": song["beats"]})
     elif cmd == "storyboard":
         from .director import storyboard
         show(storyboard(read_plan(args.plan), args.out_dir))
@@ -249,6 +328,39 @@ def more(args):
             raise ZfxError(f"{out} already exists; edit it instead")
         out.write_text(json.dumps(EXAMPLE, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"{out} written. Fill in your name, colours, font and logo, then use --brand {out}")
+    elif cmd == "profile":
+        given = {k: getattr(args, k) for k in home.FIELDS}
+        show(home.set_profile(**given) if any(v is not None for v in given.values()) else home.profile())
+    elif cmd == "learn":
+        if args.forget is not None:
+            print("Forgotten: " + home.forget(args.forget))
+        elif args.rule:
+            home.learn(" ".join(args.rule))
+        print("\n".join(f"{i}. {x}" for i, x in enumerate(home.rules(), 1)) or "No rules yet")
+    elif cmd == "history":
+        for h in home.history():
+            print(f"{h['date']}  {h['style'] or '-':12} {h['theme'] or '-':13} {h['captions'] or '-':11} {h['video']}")
+    elif cmd == "tools":
+        from . import tools
+        print(tools.add(args.add, lambda c: subprocess.run(c)) if args.add else tools.markdown() if args.markdown else tools.table())
+    elif cmd == "key":
+        if not sys.stdin.isatty():
+            raise ZfxError("Type this in your own terminal, so the key never passes through a chat")
+        import getpass
+        home.set_key(args.site, getpass.getpass(f"{args.site} key (not shown): "))
+        print(f"Saved in {home.folder() / 'keys.json'}, readable only by you")
+    elif cmd == "stock":
+        from . import stock
+        found = stock.search(args.words, args.aspect, max(1, args.n))
+        for f in found:
+            print(f"{f['site']:8} {f['dur']:>3}s {f['w']}x{f['h']}  {f['page']}  by {f['by']}")
+        if not found:
+            print("Nothing found. Try simpler English words")
+        elif args.to:
+            print("\n".join(stock.download(found, args.words, args.to)))
+    elif cmd == "cover":
+        from .cover import cover
+        show(cover(args.video, args.out, args.title, args.at, args.aspect, args.theme, args.brand, args.style, args.size))
     return 0
 
 
@@ -317,7 +429,13 @@ def main(argv=None):
             except (OSError, ValueError) as e:
                 raise ZfxError(f"Cannot read plan {args.plan}: {e}")
             stills = [float(x) for x in args.stills.split(",")] if args.stills else None
-            print(json.dumps(engine.render(plan, args.out, quality=args.quality, stills=stills, log=lambda m: print(m, file=sys.stderr)), indent=1))
+            done = engine.render(plan, args.out, quality=args.quality, stills=stills, log=lambda m: print(m, file=sys.stderr))
+            if not stills and (args.quality or plan.get("quality", "final")) == "final":
+                try:
+                    home.remember(plan, args.out)
+                except (OSError, ZfxError) as e:  # the video is finished; a memory problem must not look like a failed render
+                    print(f"NOTE: not added to your history: {e}", file=sys.stderr)
+            print(json.dumps(done, indent=1))
         elif args.cmd == "preview":
             params = {}
             for kv in args.set:

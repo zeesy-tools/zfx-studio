@@ -1,12 +1,13 @@
 """Checks for the parts added in 0.4: designed and new effects, themes, sound, cutting, director. Generated media only.
 Run: .venv/bin/python -m unittest tests.test_parts"""
-import json, shutil, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+os.environ["ZFX_HOME"] = tempfile.mkdtemp()  # never touch the real profile
 from zfx import captions, check, core, cut, director, engine, looks, roman, sound, text, themes  # noqa: E402
 from zfx.core import ZfxError  # noqa: E402
 from zfx.effects import REGISTRY  # noqa: E402

@@ -13,7 +13,7 @@ from . import sound, text as T, themes, timeline as TL
 LEVEL = {"low": 0.6, "medium": 1.0, "high": 1.4}
 BUDGET = {"low": 1, "medium": 2, "high": 3}  # timed decorative elements allowed at once (captions and full-clip grades not counted)
 EXCLUSIVE = {"camera", "transition", "background", "scene", "broll"}
-PLAN_KEYS = {"input", "clips", "aspect", "intensity", "seed", "sfx", "sfx_gain", "sounds", "music", "voice", "voice_gain", "normalize", "captions",
+PLAN_KEYS = {"input", "clips", "aspect", "intensity", "seed", "sfx", "sfx_gain", "sounds", "music", "mute", "voice", "voice_gain", "normalize", "captions",
              "speed", "freeze", "effects", "fit", "lang", "quality", "theme", "brand", "intent", "notes", "storyboard"}
 
 
@@ -367,7 +367,7 @@ def render(plan, out, cache=None, quality=None, chunk_s=4.0, stills=None, log=la
     evs = sound.events(effects, extra, auto=bool(plan.get("sfx")))
     wav = work / "sfx.wav"
     has_fx = bool(evs) and sound.track(evs, total, wav)
-    ins, graph, maps = sound.mix_args(plan, src, info["audio"], wav if has_fx else None, total)
+    ins, graph, maps = sound.mix_args(plan, src, info["audio"] and not plan.get("mute"), wav if has_fx else None, total)
     tmp_out = work / "final.tmp.mp4"
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), *ins]
     cmd += (["-filter_complex", graph] if graph else []) + ["-map", "0:v", *maps]

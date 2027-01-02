@@ -43,8 +43,8 @@ def _urdu(odds):
     return sum(odds.get(k, 0) for k in ("ur", "hi", "pa", "sd"))
 
 
-def _by_language(model, sound, step=9.0):
-    """[(first sample, last sample, language)] for a video that changes language; cut at the quietest moment near each step."""
+def _pieces(sound, step=9.0):
+    """[(first sample, last sample)] of about nine seconds, cut at the quietest moment near each step."""
     cuts, n = [0], len(sound)
     while n - cuts[-1] > step * 1.5 * RATE:
         a = cuts[-1] + int((step - 2.5) * RATE)
@@ -52,14 +52,42 @@ def _by_language(model, sound, step=9.0):
         k = RATE // 5
         loud = np.convolve(part[:len(part) // 160 * 160].reshape(-1, 160).mean(1), np.ones(k // 160), "valid")
         cuts.append(a + int(loud.argmin()) * 160 + k // 2)
+    return list(zip(cuts, cuts[1:] + [n]))
+
+
+def _by_language(model, sound, pieces):
+    """[(first sample, last sample, language)] for a video that changes language; neighbours in one language are joined."""
     out = []
-    for a, b in zip(cuts, cuts[1:] + [n]):
+    for a, b in pieces:
         k = "roman" if _urdu(dict(model.detect_language(sound[a:b])[2])) > 0.25 else "english"
         if out and out[-1][2] == k:
             out[-1] = (out[-1][0], b, k)
         else:
             out.append((a, b, k))
     return out
+
+
+def _trust(words):
+    return float(np.mean([w["p"] for w in words])) if words else 0.0
+
+
+def _doubted(model, sound, words, pieces, route, log):
+    """Asked for English, the model translates Urdu or leaves it out instead of writing what was said, but its doubt shows it.
+    Doubtful pieces are heard again as Urdu and the surer text stays. Returns (words, was any piece changed)."""
+    power = [float(np.sqrt(np.mean(sound[a:b] ** 2))) for a, b in pieces]
+    mine = [[w for w in words if a <= (w["start"] + w["end"]) / 2 * RATE < b] for a, b in pieces]
+    usual, changed = float(np.median(power)), False
+    for i, (a, b) in enumerate(pieces):
+        thin = len(mine[i]) < (b - a) / RATE * 0.7 and power[i] > usual * 0.5  # sound, but hardly a word
+        if b - a < 2 * RATE or not (thin or mine[i] and _trust(mine[i]) < 0.65):
+            continue
+        other = _listen(model, sound[a:b], "roman", route, log, a / RATE)
+        if len(other) > 3 and _trust(other) > (0.7 if thin else _trust(mine[i]) + 0.03):
+            before = [w for w in mine[i] if w["end"] <= other[0]["start"] + 0.1]
+            after = [w for w in mine[i] if w["start"] >= other[-1]["end"] - 0.1]
+            # a real English sentence beside the Urdu is kept: the second listening may skip it
+            mine[i], changed = [*(before if _trust(before) > 0.55 else []), *other, *(after if _trust(after) > 0.55 else [])], True
+    return [w for m in mine for w in m], changed
 
 
 def _listen(model, sound, lang, route, log, at=0.0):
@@ -99,22 +127,26 @@ def transcribe(video, lang="auto", size=None, names="", route="urdu", log=print)
     model = _model(size or ("base" if lang == "english" else _best()))
     # read with our own ffmpeg: faster-whisper's reader breaks with some versions of PyAV
     sound = np.frombuffer(run(["ffmpeg", "-v", "error", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]).stdout, np.float32)
-    spans = None
-    if lang == "auto":
-        odds = dict(model.detect_language(sound, vad_filter=True)[2])
+    if lang != "auto":
+        words = _listen(model, sound, lang, route, log)
+    else:
+        odds, pieces, spans = dict(model.detect_language(sound, vad_filter=True)[2]), _pieces(sound), None
         # Urdu mixed with English words scores as weak English; real English leaves almost nothing for Urdu and its sister languages
         lang = "roman" if _urdu(odds) > 0.1 or odds.get("en", 0) < 0.5 else "english"
-        log(f"Detected: {lang}")
-        if lang == "english":  # only the start was heard: an English question may have an Urdu answer
-            words = _listen(model, sound, "english", route, log)
-            if words and np.mean([w["p"] < 0.5 for w in words]) < 0.2:
-                spans = []
-            else:
-                spans = _by_language(model, sound)
-                log("Detected: " + ", ".join(f"{k} {x / RATE:.0f}-{y / RATE:.0f}s" for x, y, k in spans))
-                lang = "roman" if any(k == "roman" for *_, k in spans) else "english"
-    if spans != []:
-        words = [w for x, y, k in spans or [(0, len(sound), lang)] for w in _listen(model, sound[x:y], k, route, log, x / RATE)]
+        if lang == "english" and len(pieces) > 1:  # only the start was heard: look in a few more places
+            spots = {int(i) for i in np.linspace(0, len(pieces) - 1, min(6, len(pieces)))}
+            if any(_urdu(dict(model.detect_language(sound[slice(*pieces[i])])[2])) > 0.25 for i in spots):
+                spans = _by_language(model, sound, pieces)
+                lang = "roman"
+        log(f"Detected: {lang}" if spans is None else "Detected: " + ", ".join(f"{k} {x / RATE:.0f}-{y / RATE:.0f}s" for x, y, k in spans))
+        words, mixed = [], lang == "roman"
+        for x, y, k in spans or [(0, len(sound), lang)]:
+            got = _listen(model, sound[x:y], k, route, log, x / RATE)
+            if k == "english":
+                got, changed = _doubted(model, sound, got, [p for p in pieces if x <= p[0] < y], route, log)
+                mixed |= changed
+            words += got
+        lang = "roman" if mixed else "english"
     if not words:
         raise ZfxError("No speech was found. If there is speech, try a larger model with --model")
     words = _tidy(words)

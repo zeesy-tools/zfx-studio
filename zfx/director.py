@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from . import cut as CUT, engine, repair as REPAIR, themes
+from . import cut as CUT, engine, home, repair as REPAIR, themes
 from .captions import STOP, load_words
 from .core import FONTS, ZfxError, audio_envelope, face_track, probe
 from .effects import REGISTRY
@@ -16,12 +16,17 @@ from .text import is_rtl
 
 STYLES = {
     # every: seconds between camera accents. Lists rotate, so neighbours differ
-    "premium": dict(intensity="low", theme="ivory-ink", every=13, camera=["slow_push", "pull_out"], cuts=["dip", "cloud_melt"], title="rise", tag="line", sfx=False, extra=["vignette"]),
-    "energetic": dict(intensity="high", theme="violet-lime", every=4.5, camera=["punch_in", "snap_zoom", "parallax", "punch_in", "roll"], cuts=["push", "zoom_through", "spin_cut", "slide_over"], title="blocks", tag="split", sfx=True, extra=["progress_bar"]),
-    "product": dict(intensity="medium", theme="rose-gold", every=7, camera=["slow_push", "drift"], cuts=["shape_open", "light_sweep", "slide_over"], title="highlighter", tag="card", sfx=True, extra=["vignette"]),
-    "travel": dict(intensity="medium", theme="glacier", every=8, camera=["drift", "pull_out"], cuts=["film_burn", "ink_bloom", "zoom_through"], title="outline", tag="line", sfx=True, extra=["film_grain"]),
-    "explainer": dict(intensity="medium", theme="mint-studio", every=8, camera=["punch_in", "slow_push"], cuts=["slide_over", "push"], title="highlighter", tag="bar", sfx=True, extra=["progress_bar"]),
-    "story": dict(intensity="low", theme="typewriter", every=10, camera=["slow_push", "parallax"], cuts=["film_burn", "cloud_melt"], title="rise", tag="line", sfx=False, extra=["film_grain"]),
+    "premium": dict(intensity="low", theme="ivory-ink", also=("glacier", "newsroom"), every=13, camera=["slow_push", "pull_out"], cuts=["dip", "cloud_melt"], title="rise", tag="line", sfx=False, extra=["vignette"]),
+    "energetic": dict(intensity="high", theme="violet-lime", also=("coral-night", "festive"), every=4.5, camera=["punch_in", "snap_zoom", "parallax", "punch_in", "roll"], cuts=["push", "zoom_through", "spin_cut", "slide_over"], title="blocks", tag="split", sfx=True, extra=["progress_bar"]),
+    "product": dict(intensity="medium", theme="rose-gold", also=("ivory-ink", "festive"), every=7, camera=["slow_push", "drift"], cuts=["shape_open", "light_sweep", "slide_over"], title="highlighter", tag="card", sfx=True, extra=["vignette"]),
+    "travel": dict(intensity="medium", theme="glacier", also=("terracotta", "typewriter"), every=8, camera=["drift", "pull_out"], cuts=["film_burn", "ink_bloom", "zoom_through"], title="outline", tag="line", sfx=True, extra=["film_grain"]),
+    "explainer": dict(intensity="medium", theme="mint-studio", also=("classroom", "newsroom"), every=8, camera=["punch_in", "slow_push"], cuts=["slide_over", "push"], title="highlighter", tag="bar", sfx=True, extra=["progress_bar"]),
+    "story": dict(intensity="low", theme="typewriter", also=("terracotta", "mono-red"), every=10, camera=["slow_push", "parallax"], cuts=["film_burn", "cloud_melt"], title="rise", tag="line", sfx=False, extra=["film_grain"]),
+    # never chosen automatically: ask for these by name
+    "launch": dict(intensity="medium", theme="coral-night", also=("violet-lime", "mono-red"), every=6, camera=["slow_push", "snap_zoom"], cuts=["zoom_through", "push"], title="one_word", tag="tab", sfx=True, extra=[]),
+    "editorial": dict(intensity="medium", theme="mono-red", also=("newsroom", "ivory-ink"), every=9, camera=["slow_push", "punch_in"], cuts=["dip", "split_open"], title="poster", tag="split", sfx=True, extra=["film_grain", "vignette"]),
+    "documentary": dict(intensity="low", theme="terracotta", also=("typewriter", "glacier"), every=12, camera=["slow_push", "drift"], cuts=["cloud_melt", "dip"], title="outline", tag="line", sfx=False, extra=["film_grain"]),
+    "app_ad": dict(intensity="high", theme="mint-studio", also=("classroom", "violet-lime"), every=5, camera=["snap_zoom", "punch_in"], cuts=["push", "slide_over", "zoom_through"], title="blocks", tag="card", sfx=True, extra=["progress_bar"]),
 }
 NUMBER = re.compile(r"(?:rs\.?|pkr|\$|£|€)?\d[\d,]*(?:\.\d+)?(?:%|k|m|\+)?", re.I)
 # word said -> drawn sticker that means the same thing
@@ -330,6 +335,33 @@ def said_at(words, a, b):
     return " ".join(w["word"] for w in words if w["end"] > a and w["start"] < b)
 
 
+def sheet(pictures, out):
+    """One picture sheet from [(picture file, line below it)]."""
+    small, cells = ImageFont.truetype(str(FONTS / "RobotoSlab-Variable.ttf"), 20), []
+    for path, line in pictures:
+        im = Image.open(path).convert("RGB")
+        w = 270 if im.height >= im.width else 420
+        im = im.resize((w, int(im.height * w / im.width)))
+        cell = Image.new("RGB", (w, im.height + 34), (20, 21, 27))
+        cell.paste(im, (0, 0))
+        ImageDraw.Draw(cell).text((8, im.height + 5), line, font=small, fill=(240, 240, 244))
+        cells.append(cell)
+    cols = min(len(cells), 6 if cells[0].width < 300 else 4)
+    cw, ch = cells[0].size
+    page = Image.new("RGB", (cols * (cw + 10) + 10, -(-len(cells) // cols) * (ch + 10) + 10), (10, 10, 14))
+    for i, im in enumerate(cells):
+        page.paste(im, (10 + i % cols * (cw + 10), 10 + i // cols * (ch + 10)))
+    page.save(out)
+
+
+def next_theme(style, theme=None, brand=None):
+    """The colour mood for this video. When the last videos already had it, its neighbour. A given theme or brand always wins."""
+    kit = themes.load_brand(brand) if brand else {}
+    if theme or kit.get("theme") or kit.get("colors"):
+        return theme
+    return home.fresh((STYLES[style]["theme"], *STYLES[style]["also"]), "theme")
+
+
 def storyboard(plan, out_dir, cache=None, most=16):
     """Real frames of the planned edit, a picture sheet and a page with the reason for each choice."""
     out = Path(out_dir)
@@ -359,22 +391,7 @@ def storyboard(plan, out_dir, cache=None, most=16):
     times = sorted({round(r["shot"], 2) for r in show}) or [round(dur / 2, 2)]
     res = engine.render(plan, out / "frame.mp4", cache=cache or out / ".zfx-cache", quality="draft", stills=times)
     pics = dict(zip(times, res["stills"]))
-    small = ImageFont.truetype(str(FONTS / "RobotoSlab-Variable.ttf"), 20)
-    cells = []
-    for r in show or [{"at": times[0], "fx": "whole video", "shot": times[0]}]:
-        im = Image.open(pics[round(r["shot"], 2)]).convert("RGB")
-        w = 270 if im.height >= im.width else 420
-        im = im.resize((w, int(im.height * w / im.width)))
-        cell = Image.new("RGB", (w, im.height + 34), (20, 21, 27))
-        cell.paste(im, (0, 0))
-        ImageDraw.Draw(cell).text((8, im.height + 5), f"{stamp(r['at'])}  {r['fx']}", font=small, fill=(240, 240, 244))
-        cells.append(cell)
-    cols = min(len(cells), 6 if cells[0].width < 300 else 4)
-    cw, ch = cells[0].size
-    sheet = Image.new("RGB", (cols * (cw + 10) + 10, -(-len(cells) // cols) * (ch + 10) + 10), (10, 10, 14))
-    for i, im in enumerate(cells):
-        sheet.paste(im, (10 + i % cols * (cw + 10), 10 + i // cols * (ch + 10)))
-    sheet.save(out / "storyboard.png")
+    sheet([(pics[round(r["shot"], 2)], f"{stamp(r['at'])}  {r['fx']}") for r in show or [{"at": times[0], "fx": "whole video", "shot": times[0]}]], out / "storyboard.png")
 
     esc = lambda s: html.escape(str(s))
     par = lambda p: ", ".join(f"{k}: {Path(v).name if k in ('file', 'logo') else v}" for k, v in p.items())
@@ -444,6 +461,7 @@ def edit(video, out_dir, lang="auto", model=None, names="", words=None, aspect="
         wf = str(wf.resolve())
     log("4/5 Choosing the edit")
     facts = understand(work, wl, cache)
+    theme = next_theme(style or facts["style"], theme, brand)
     plan = write_plan(work.resolve(), wl, facts, aspect, style, theme, brand, title, name, role, cta, broll, music, seed, wf, joints)
     pf = out / "plan.json"
     pf.write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -451,4 +469,5 @@ def edit(video, out_dir, lang="auto", model=None, names="", words=None, aspect="
     board = storyboard(plan, out / "storyboard", cache)
     return {"understood": {k: v for k, v in facts.items() if k not in ("loud", "moments")}, "done": done, "plan": str(pf), "storyboard": board,
             "said_twice": [f"{stamp(r['start'])} {r['text']}" for r in found] if not retakes else [], "notes": plan.get("notes", ""),
+            "you": {"profile": home.profile(), "rules": home.rules(), "last_videos": home.history()[-3:]},
             "next": f"Show the storyboard and wait for a yes. Then: zfx render {pf} {out / 'final.mp4'}"}

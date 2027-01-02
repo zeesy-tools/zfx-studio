@@ -1,6 +1,6 @@
 ---
 name: zfx-studio
-description: Edit any video locally, from raw clip to finished reel - speech to text, captions (English, Roman Urdu, Urdu), silence and retake cutting, stabilise, denoise, voice clean-up, face-following reframe, colour looks and LUTs, transitions, camera moves, titles, lower thirds, charts, stickers, B-roll, sound effects, music ducking, themes and brand kit. Shows a storyboard before rendering. Use for "edit my video", "make a reel", "add captions", "add effects", "remove silence", "change to 9:16", or /zfx-studio.
+description: Edit any video locally, from raw clip to finished reel - speech to text, captions (English, Roman Urdu, Urdu), silence and retake cutting, stabilise, denoise, voice clean-up, face-following reframe, colour looks and LUTs, transitions, camera moves, titles, lower thirds, charts, stickers, B-roll, sound effects, music ducking, themes and brand kit, beat-synced montages, shorts from long videos, cover pictures. Shows a storyboard before rendering. Use for "edit my video", "make a reel", "add captions", "add effects", "remove silence", "change to 9:16", "make a montage", "sync to the beat", "make shorts from this podcast", or /zfx-studio.
 ---
 
 # ZFX Studio
@@ -22,6 +22,18 @@ First time: `bash <this skill folder>/scripts/setup.sh` (ends with READY).
 5. **Render.** `ZFX render plan.json out.mp4 --quality preview`, look at a few frames, then without `--quality` for the final. The same command resumes a stopped render.
 6. **Check.** `ZFX check out.mp4`. Report anything marked LOOK, and `dropped` or `warnings` in `out.report.json`.
 
+## Guides: read the one you need, when you need it
+| When | Read |
+|---|---|
+| `you.profile` is empty: first time with this user | `docs/guide/start.md` |
+| Before every storyboard with a message | `docs/guide/story.md` (roles, hook, arc, styles) |
+| While improving the plan | `docs/guide/craft.md` |
+| After the render | `docs/guide/review.md` |
+| Clips with a song, or one long talk to several shorts | `docs/guide/montage-shorts.md` |
+| With every finished video | `docs/guide/publish.md` (cover, post text, time, results) |
+
+`zfx edit` returns `you`: follow `rules` (this user's own corrections) and do not repeat the look of `last_videos`.
+
 ## Single jobs
 | Job | Command |
 |---|---|
@@ -31,6 +43,11 @@ First time: `bash <this skill folder>/scripts/setup.sh` (ends with READY).
 | Change shape | `ZFX reframe v.mp4 out.mp4 --aspect 9:16 [--fit blur]` |
 | Several clips | `ZFX assemble a.mp4 b.mp4 --out joined.mp4` (prints cut times), or `clips` in the plan |
 | Try one effect | `ZFX preview v.mp4 <effect> test.mp4 --set key=value` |
+| Clips and photos on the beat of a song | `ZFX montage FOLDER --music song.mp3 --length 30 --pace normal` |
+| Shorts from a long video | `ZFX shorts talk.mp4`, then `--make 1,3` after the user chose |
+| Cover picture | `ZFX cover v.mp4 cover.png --title "Two words"` |
+| Free stock clips | `ZFX stock "mountain road" --to broll/` (needs the user's free key: `docs/guide/start.md`) |
+| Remember the user, or a correction | `ZFX profile --name ...`, `ZFX learn "..."`, `ZFX history` |
 | Brand kit | `ZFX brand brand.json`, then fill it in |
 
 See what exists: `ZFX list`, `ZFX info <effect>`, `ZFX looks`, `themes`, `captions`, `stickers`, `sounds`. Details: `docs/CATALOGUE.md`.
