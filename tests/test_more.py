@@ -1,5 +1,5 @@
 """Montage and shorts, with generated media. Run: .venv/bin/python -m unittest tests.test_more"""
-import json, os, shutil, subprocess, sys, tempfile, unittest, wave
+import json, os, re, shutil, subprocess, sys, tempfile, unittest, wave
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -167,6 +167,17 @@ class Doubt(unittest.TestCase):
     def test_sure_english_is_left_alone(self):
         sure = self.words("this is real english said well today my friends", 0, 0.9) + self.words("and this is more of the same thing here", 10, 0.8)
         self.assertEqual(self.run_it(sure, self.words("kuch aur hi baat hai yahan", 10, 0.99)), (sure, False))
+
+
+class Pages(unittest.TestCase):
+    def test_the_pages_list_exactly_what_the_code_has(self):
+        from zfx.effects import REGISTRY
+        page = (ROOT / "docs/FEATURES.md").read_text(encoding="utf-8")
+        self.assertEqual(sorted(re.findall(r"^\| `(\w+)` \|", page, re.M)), sorted(REGISTRY))
+        scenes = sum(1 for s in REGISTRY.values() if s["cat"] == "scene")
+        for text in (page, (ROOT / "README.md").read_text(encoding="utf-8")):
+            self.assertIn(f"{len(REGISTRY)} effects", text)
+            self.assertIn(f"{scenes} designed scenes", text)
 
 
 if __name__ == "__main__":
