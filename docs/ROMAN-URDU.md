@@ -17,7 +17,7 @@ Poori list (English): [FEATURES.md](FEATURES.md)
 ## Install
 Terminal mein yeh aik line:
 
-    curl -fsSL https://raw.githubusercontent.com/zeesy-tools/zfx-studio/main/install.sh | bash
+    git clone https://github.com/zeesy-tools/zfx-studio && bash zfx-studio/install.sh
 
 Phir Claude Code kholein aur likhein: `meri video edit karo ~/Desktop/clip.mp4, captions Roman Urdu mein`
 
@@ -28,6 +28,6 @@ Phir Claude Code kholein aur likhein: `meri video edit karo ~/Desktop/clip.mp4, 
 
 **Kya spelling hamesha sahi hoti hai?** Nahi. Roman Urdu ki koi aik tay shuda spelling nahi hai, is liye post karne se pehle captions parh lein.
 
-**Kis computer par chalta hai?** Apple chip wale Mac aur Linux par. Windows par test nahi hua.
+**Kis computer par chalta hai?** Apple chip wale Mac aur 64-bit Linux par. Windows aur Intel Mac par nahi chalta.
 
 **Kya video mein ZFX ka naam dena zaroori hai?** Nahi.
