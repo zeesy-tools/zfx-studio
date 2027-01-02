@@ -24,11 +24,23 @@ jobs:
       - name: Install from nothing
         run: |
           python -m venv .venv
-          bash scripts/setup.sh
+          bash install.sh --yes
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Installer
+        run: .venv/bin/python -m unittest tests.test_install
       - name: Parts
         run: .venv/bin/python -m unittest tests.test_parts
       - name: Engine
         run: .venv/bin/python -m unittest tests.test_engine
       - name: Montage, shorts, memory
         run: .venv/bin/python -m unittest tests.test_more tests.test_home
+  bare:  # a Linux without Python, ffmpeg or git: the installer has to bring everything
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 20
+    steps:
+      - run: apt-get update -q && apt-get install -yq curl ca-certificates libgl1 libegl1 libgles2 libglib2.0-0t64
+      - uses: actions/checkout@v5
+      - run: bash install.sh --yes --no-link --prefix /opt/zfx
+      - run: bash install.sh --yes --no-link --prefix /opt/zfx
+      - run: bash /opt/zfx/install.sh --uninstall --yes && test ! -e /opt/zfx/.venv && test -f /opt/zfx/zfx/engine.py
