@@ -16,10 +16,13 @@ What exists in the code. "Built" does not mean judged good: see "Not tested yet"
 | Titles, name tags, graphics | Built | Style families, charts, cards, 51 designed scenes | Charts show simple data only |
 | B-roll | Built | 6 layouts, grid, matched by file name | Does not look inside pictures to find a match |
 | Stickers | Built | 35 drawn, 7 motions; your own PNG | |
-| Sound | Built | 21 effects, music ducking, loudness | No music included; no cutting to the beat of a song |
+| Sound | Built | 21 effects, music ducking, loudness | No music included; `montage` cuts to the beat of your song |
 | Background, subject | Built | Blur, dim, replace, spotlight, outline, face blur | Segmentation, not studio matting |
 | Tracking | Built | Face, and a chosen object | Fast or hidden objects can be lost |
 | Speed and freeze | Built | 0.25x to 4x | No frame interpolation |
 | Director | Built | `zfx edit` to storyboard, approval before render | Rules only; Claude should improve the plan |
+| Montage | Built | `zfx montage`: beat, strongest part of the song, sharp moments, photos | Judges sharpness and movement, not meaning; tempo may be counted double or half |
+| Shorts from a long talk | Built | `zfx shorts`: lists passages, then a storyboard for each chosen one | Rules only; Claude should read the passages |
+| Cover, stock clips, memory | Built | `zfx cover`, `stock`, `profile`, `learn`, `history` | Stock search needs the user's free key |
 | Multi-cam, rotoscoping, green screen, 3D | No | | Use another editor |
 | Publishing | No | | Out of scope |
