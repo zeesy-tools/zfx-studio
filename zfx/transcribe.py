@@ -1,4 +1,5 @@
 """Speech to word-timed text on this computer with faster-whisper (MIT). The model downloads once, then works offline."""
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -8,34 +9,64 @@ from .core import ZfxError, probe, run
 from .roman import fix_names, phrases, to_roman
 
 MODELS = {"tiny": "75 MB, rough", "base": "145 MB, fine for clear English", "small": "480 MB, the default for Urdu", "turbo": "1.6 GB, clearly better Urdu, used by itself when already downloaded", "medium": "1.5 GB, slow, tight on 8 GB memory"}
+# The exact version of each model on Hugging Face and the SHA-256 of its model.bin: a changed file is refused, not run
+PINNED = {"tiny": ("d90ca5fe260221311c53c58e660288d3deb8d356", "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"),
+          "base": ("ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66", "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"),
+          "small": ("536b0662742c02347bc0e980a01041f333bce120", "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"),
+          "medium": ("08e178d48790749d25932bbc082711ddcfdfbc4f", "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae"),
+          "turbo": ("0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf", "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da")}
 RATE = 16000
 LANGS = ("auto", "english", "roman", "urdu")
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+
+
+def _on_disk(size):
+    """Folder of a model that is on this computer already, or None. Never goes online."""
+    from faster_whisper.utils import download_model
+    for rev in (PINNED[size][0], None):
+        try:
+            return download_model(size, local_files_only=True, revision=rev)
+        except Exception:
+            pass
+
+
+def verify(file, sha):
+    """Delete a downloaded file that is not the expected one, and say so."""
+    h = hashlib.sha256()
+    with open(file, "rb") as f:
+        for part in iter(lambda: f.read(1 << 20), b""):
+            h.update(part)
+    if h.hexdigest() != sha:
+        real = Path(file).resolve()
+        Path(file).unlink()
+        real.unlink(missing_ok=True)
+        raise ZfxError("The downloaded speech model does not have the expected SHA-256. It was deleted and not used. Try again on another connection.")
+
+
+def _download(size):
+    from faster_whisper.utils import download_model
+    print(f"Downloading the speech model '{size}' ({MODELS[size]}) from Hugging Face. This happens once.")
+    try:
+        folder = download_model(size, revision=PINNED[size][0])
+    except Exception as e:
+        raise ZfxError(f"Could not download the speech model: {e}. Connect to the internet once, or pass your own transcript (.srt or words.json)")
+    verify(Path(folder) / "model.bin", PINNED[size][1])
+    return folder
 
 
 def _model(size):
     try:
         from faster_whisper import WhisperModel
     except ImportError:
-        raise ZfxError("Speech to text is not installed. Run: bash scripts/setup.sh")
-    kw = dict(device="cpu", compute_type="int8", cpu_threads=4)
-    try:
-        return WhisperModel(size, local_files_only=True, **kw)
-    except Exception:
-        print(f"Downloading the speech model '{size}' ({MODELS[size]}). This happens once.")
-        try:
-            return WhisperModel(size, **kw)
-        except Exception as e:
-            raise ZfxError(f"Could not download the speech model: {e}. Connect to the internet once, or pass your own transcript (.srt or words.json)")
+        raise ZfxError("Speech to text is not installed. Run: bash install.sh")
+    return WhisperModel(_on_disk(size) or _download(size), device="cpu", compute_type="int8", cpu_threads=4)
 
 
 def _best():
     """turbo when it is on this computer already, else small: no surprise 1.6 GB download."""
     try:
-        from faster_whisper.utils import download_model
-        download_model("turbo", local_files_only=True)
-        return "turbo"
-    except Exception:
+        return "turbo" if _on_disk("turbo") else "small"
+    except ImportError:
         return "small"
 
 
