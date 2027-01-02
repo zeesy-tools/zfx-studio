@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 HERE=$(pwd -P)
 . scripts/where.sh
+if [ -d .git ]; then git config core.fileMode false 2>/dev/null || true; fi  # so that the next line does not block "git pull"
 chmod +x zfx.sh install.sh scripts/setup.sh 2>/dev/null || true  # lost when files are uploaded through a browser
 
 UV_VERSION=0.13.16
