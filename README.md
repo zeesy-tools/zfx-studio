@@ -17,23 +17,29 @@ It runs on your own computer: no API key, no watermark, no paid version. Caption
 |---|---|---|---|
 | ![](docs/demos/behind-you.gif) | ![](docs/demos/captions.gif) | ![](docs/demos/transitions.gif) | ![](docs/demos/graphics.gif) |
 
-> **Early version (0.7).** Every effect was rendered on a moving video in 9:16, 16:9 and 1:1 and looked at frame by frame.
-> [GAPS.md](GAPS.md) lists what is still untested.
+> **Version 0.7.** Tested: installing from nothing and the whole test suite on Mac and Linux on every change; every effect rendered
+> in 9:16, 16:9 and 1:1 and looked at frame by frame; captions on real English and Urdu speech. Not everything is: [what is still untested](GAPS.md).
 
 ## Install
-One line in Terminal:
+**Mac with an Apple chip, or 64-bit Linux. Windows and Intel Macs are not supported.** One line in Terminal:
 
-    curl -fsSL https://raw.githubusercontent.com/zeesy-tools/zfx-studio/main/install.sh | bash
+    git clone https://github.com/zeesy-tools/zfx-studio && bash zfx-studio/install.sh
 
-Or as a plugin, inside Claude Code:
+It shows what it will do, asks before it links itself into Claude Code, and ends with a small test video and `READY`.
+Everything stays in the `zfx-studio` folder (about 950 MB) plus that one link. No administrator rights, no account.
+Every package is an exact version checked against its SHA-256. Missing Python or ffmpeg? It adds private copies.
 
-    /plugin install zfx-studio --marketplace zeesy-tools/zfx-studio
+| | |
+|---|---|
+| Look first, change nothing | `bash zfx-studio/install.sh --dry-run` |
+| Another folder | `bash zfx-studio/install.sh --prefix ~/tools/zfx` |
+| No questions, for scripts and agents | add `--yes`, or `--yes --no-link` to leave `~/.claude` alone |
+| Update | `git -C zfx-studio pull && bash zfx-studio/install.sh` |
+| Remove | `bash zfx-studio/install.sh --uninstall` |
 
-Or by hand: `git clone https://github.com/zeesy-tools/zfx-studio && bash zfx-studio/install.sh`
+Or as a plugin, inside Claude Code: `/plugin install zfx-studio --marketplace zeesy-tools/zfx-studio` (setup runs on your first video).
 
-The first line puts the program in `~/zfx-studio` and links it into `~/.claude/skills`. Setup makes a private Python environment
-(about 950 MB) and ends with `READY`; with the plugin it runs on your first video. It is tested on Mac (Apple chip) and Linux, not on Windows, and needs Python 3.9 to 3.12, or [uv](https://docs.astral.sh/uv). If ffmpeg is missing, a private copy
-is added. The speech model (480 MB) downloads on first use; after that it works offline.
+What is downloaded, from where, other agents, and help when it stops: **[install guide](docs/INSTALL.md)**
 
 Then open Claude Code and say: `edit my video ~/Desktop/clip.mp4`, `make a montage of this folder with song.mp3` or `make shorts from podcast.mp4`
 
@@ -79,7 +85,7 @@ The full list, with commands and all 132 effects by name: **[every feature](docs
 
 **Do I have to credit ZFX in my videos?** No.
 
-**Mac, Windows, Linux?** Macs with an Apple chip, and Linux. Windows is not tested.
+**Mac, Windows, Linux?** Macs with an Apple chip, and 64-bit Linux. Not Windows, not Intel Macs.
 
 More answers: [FAQ](docs/FAQ.md)
 

@@ -2,12 +2,14 @@
 
 > Free, open-source (MIT) video editor for Claude Code that runs on the user's own computer. It makes captions in English, Roman Urdu and Urdu, removes silence, adds 132 effects, cuts montages on the beat of a song and finds shorts in long videos. It shows a storyboard and renders only after approval. No API key, no watermark.
 
-Made by ZeeSy Tools. Version 0.7, January 2027. Tested on Macs with Apple chips and on Linux; not tested on Windows. Also works from the command line without Claude. Claude Code itself needs its own account. It does not generate video, post to social media or include music.
+Made by ZeeSy Tools. Version 0.7, January 2027. Tested on Macs with Apple chips and on Linux; Windows and Intel Macs are not supported. Also works from the command line without Claude. Claude Code itself needs its own account. It does not generate video, post to social media or include music.
 
-Install: `curl -fsSL https://raw.githubusercontent.com/zeesy-tools/zfx-studio/main/install.sh | bash`
+Install: `git clone https://github.com/zeesy-tools/zfx-studio && bash zfx-studio/install.sh`
+For agents, without questions: add `--yes` (`--no-link` leaves ~/.claude alone, `--dry-run` changes nothing).
 Or inside Claude Code: `/plugin install zfx-studio --marketplace zeesy-tools/zfx-studio`
 
 ## Docs
+- [Install guide](https://raw.githubusercontent.com/zeesy-tools/zfx-studio/main/docs/INSTALL.md): what is downloaded, checksums, options, removal
 - [Readme](https://raw.githubusercontent.com/zeesy-tools/zfx-studio/main/README.md): overview and install
 - [Every feature](https://raw.githubusercontent.com/zeesy-tools/zfx-studio/main/docs/FEATURES.md): full list with commands and all 132 effects
 - [Questions and answers](https://raw.githubusercontent.com/zeesy-tools/zfx-studio/main/docs/FAQ.md): cost, privacy, captions, shorts, montage, systems

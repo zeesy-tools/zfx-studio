@@ -7,7 +7,7 @@ description: Edit any video locally, from raw clip to finished reel - speech to 
 
 You are the director. The user should not have to name effects. Do the work yourself and reply briefly in the user's language.
 `ZFX` below means `<this skill folder>/zfx.sh`. Everything runs on this computer.
-First time: `bash <this skill folder>/scripts/setup.sh` (ends with READY).
+First time: `bash <this skill folder>/scripts/setup.sh` (about 950 MB inside this folder, a few minutes, ends with READY). Tell the user before you start it.
 
 ## "Edit my video"
 1. **Prepare.** `ZFX edit <video> --name "..." --role "..." --cta "..."` with only what the user gave. Useful options: `--brand brand.json`,
