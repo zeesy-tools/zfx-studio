@@ -14,7 +14,7 @@ TOOLS = {
                     price="Free key", note="`zfx stock` uses it. Music from its website is separate: read the licence of each song."),
     "youtube-audio": dict(title="YouTube Audio Library", adds="Free music and sound effects", without="Your own music", site="https://www.youtube.com/audiolibrary",
                           price="Free with a Google account", note="Some songs need a credit line. Download by hand, then use `--music`."),
-    "hyperframes": dict(title="HyperFrames", adds="Custom motion graphics written in HTML", without="ZFX's own 51 designed scenes", site="https://github.com/heygen-com/hyperframes",
+    "hyperframes": dict(title="HyperFrames", adds="Custom motion graphics written in HTML", without="ZFX's own 60 designed scenes", site="https://github.com/heygen-com/hyperframes",
                         price="Free, Apache 2.0", add=["npx", "-y", "hyperframes", "skills", "update"], seen="hyperframes", note="Needs Node."),
     "urdu-not-hindi": dict(title="Urdu, not Hindi", adds="Keeps Claude's own Urdu from turning into Hindi", without="ZFX captions already do this", site="https://github.com/zeesy-tools/urdu-not-hindi",
                            price="Free, MIT", add=["npx", "-y", "skills", "add", "zeesy-tools/urdu-not-hindi", "-g", "-y", "-a", "claude-code"], seen="urdu-not-hindi", note="Made by the same people as ZFX. Needs Node."),
