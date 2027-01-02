@@ -66,6 +66,7 @@ The program starts other programs (ffmpeg), and goes online only for the speech 
 | `STOP: ... already exists` | something else has that name: `--prefix` for the folder, `--no-link` for the link |
 | `FAILED: the Python packages were not installed` | check the connection, run it again |
 | `FAIL cv2` or `mediapipe` on Linux | the apt-get line above |
+| `git pull` says local changes would be overwritten (installed before 0.7.1) | `git -C zfx-studio config core.fileMode false`, then pull again |
 | `does not have the expected SHA-256` | the download was changed or cut off; try another connection, and [tell us](https://github.com/zeesy-tools/zfx-studio/issues) if it stays |
 
 `zfx-studio/zfx.sh doctor` checks every part, `zfx-studio/zfx.sh selftest` renders a 2 second video.
