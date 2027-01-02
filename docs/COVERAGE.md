@@ -11,9 +11,9 @@ What exists in the code. "Built" does not mean judged good: see "Not tested yet"
 | Repair | Built | Stabilise, denoise, voice clean-up, HDR to normal | No deblur; no echo removal |
 | Reframe | Built | Crop that follows the face, blurred bars | Follows one face, the largest |
 | Transitions | Built | 15 need two shots, 6 work as overlays, ffmpeg joins | |
-| Camera | Built | 11 moves, including keyframes and parallax | Parallax uses a person cut-out, not real depth |
+| Camera | Built | 12 moves, including keyframes and parallax | Parallax uses a person cut-out, not real depth |
 | Colour | Built | Auto correct, 23 looks, .cube in and out | No scopes; no shot matching |
-| Titles, name tags, graphics | Built | Style families, charts, cards, 51 designed scenes | Charts show simple data only |
+| Titles, name tags, graphics | Built | Style families, charts, cards, 60 designed scenes | Charts show simple data only |
 | B-roll | Built | 6 layouts, grid, matched by file name | Does not look inside pictures to find a match |
 | Stickers | Built | 35 drawn, 7 motions; your own PNG | |
 | Sound | Built | 21 effects, music ducking, loudness | No music included; `montage` cuts to the beat of your song |
