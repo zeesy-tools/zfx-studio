@@ -1,9 +1,10 @@
 {
   "name": "zfx-studio",
-  "description": "Edit videos on your own computer: captions in English, Roman Urdu and Urdu, 132 effects, silence cuts, sound. Storyboard first, no API key.",
+  "description": "Free local video editor for Claude Code: auto captions (English, Roman Urdu, Urdu), long video to shorts, montage on the beat, silence cuts, 132 effects. Storyboard first, no API key.",
   "version": "0.7.0",
   "author": { "name": "Muhammad Zeeshan" },
   "license": "MIT",
   "repository": "https://github.com/zeesy-tools/zfx-studio",
+  "keywords": ["video-editor", "captions", "subtitles", "shorts", "reels", "montage", "silence-removal", "motion-graphics", "roman-urdu", "urdu"],
   "skills": ["./"]
 }
