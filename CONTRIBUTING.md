@@ -3,9 +3,9 @@
 Bug reports, wrong captions and ideas are welcome: [open an issue](https://github.com/zeesy-tools/zfx-studio/issues/new/choose).
 
 ## Change the code
-1. Fork, then `bash scripts/setup.sh`.
+1. Fork, then `bash install.sh --no-link`.
 2. Make one change per pull request.
-3. Run `.venv/bin/python -m unittest tests.test_engine tests.test_parts` (about 5 minutes).
+3. Run `.venv/bin/python -m unittest tests.test_install tests.test_engine tests.test_parts` (about 5 minutes).
 4. Look at the result by eye: `tests/render_all.py` draws every effect, `tests/render_captions.py` every caption style.
 
 ## A new effect

@@ -1,4 +1,4 @@
-# Python 3.9 to 3.12. Keep the upper bounds. Licences: THIRD_PARTY.md
+# Python 3.9 to 3.12. Keep the upper bounds. What gets installed is in requirements.lock; make it again after a change here. Licences: THIRD_PARTY.md
 numpy==1.26.4
 opencv-contrib-python==4.11.0.86
 pillow>=11,<14

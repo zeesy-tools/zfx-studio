@@ -17,17 +17,17 @@ def doctor():
         print(f"  {'OK ' if good else 'FAIL'} {name}" + ("" if good else f"  ->  {fix}"))
 
     print(f"zfx {__version__}, Python {sys.version.split()[0]}")
-    row("ffmpeg", shutil.which("ffmpeg"), "run scripts/setup.sh, or on a Mac: brew install ffmpeg")
+    row("ffmpeg", shutil.which("ffmpeg"), "run install.sh, or on a Mac: brew install ffmpeg")
     if shutil.which("ffmpeg"):
         enc = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
         row("H.264 encoder (libx264)", "libx264" in enc, "install an ffmpeg build with libx264")
-    row("Python 3.9 to 3.12", (3, 9) <= sys.version_info[:2] <= (3, 12), "run scripts/setup.sh with python3.12")
+    row("Python 3.9 to 3.12", (3, 9) <= sys.version_info[:2] <= (3, 12), "run install.sh")
     for mod in ("numpy", "cv2", "PIL", "mediapipe", "uharfbuzz", "freetype"):
         try:
             __import__(mod)
             row(mod, True, "")
         except Exception:
-            row(mod, False, "run scripts/setup.sh")
+            row(mod, False, "run install.sh" + (" (Linux also needs: sudo apt-get install libgl1 libegl1 libgles2 libglib2.0-0)" if sys.platform == "linux" else ""))
     for f in ("Anton-Regular.ttf", "NotoNastaliqUrdu-Bold.ttf", "NotoNaskhArabic-Bold.ttf", "RobotoSlab-Variable.ttf", "LuckiestGuy-Regular.ttf"):
         row(f"font {f}", (ROOT / "fonts" / f).is_file(), "reinstall the repo; the fonts folder is incomplete")
     free = shutil.disk_usage(".").free / 1e9
@@ -36,12 +36,26 @@ def doctor():
         import faster_whisper  # noqa: F401
         print("  OK  speech to text (the model downloads once, on first use)")
     except Exception:
-        print("  --  speech to text is off: run scripts/setup.sh again, or bring your own .srt")
+        print("  --  speech to text is off: run install.sh again, or bring your own .srt")
     if shutil.which("ffmpeg"):
         have = filters()
         print("  OK  stabiliser (vidstab)" if "vidstabtransform" in have else "  --  this ffmpeg has no vidstab: a simpler stabiliser is used")
     print("READY" if ok else "NOT READY")
     return 0 if ok else 1
+
+
+def selftest():
+    """Draw a short test video with this installation and measure it. No internet, no footage needed."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        src, out = Path(d) / "in.mp4", Path(d) / "out.mp4"
+        run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=2", "-f", "lavfi", "-i", "sine=f=300:d=2",
+             "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", "-shortest", str(src)])
+        engine.render({"input": str(src), "aspect": "9:16", "effects": [{"fx": "title", "start": 0, "duration": 2, "params": {"text": "ZFX"}}]}, out, quality="preview")
+        i = probe(out)
+        good = [i["w"], i["h"]] == [540, 960] and abs(i["dur"] - 2) < 0.2 and i["audio"]
+    print(f"  {'OK ' if good else 'FAIL'} test video: {i['w']}x{i['h']}, {i['dur']:.1f} s, {'with' if i['audio'] else 'no'} sound")
+    return 0 if good else 1
 
 
 def beside_plan(v, folder):
@@ -368,6 +382,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="zfx", description="ZFX Studio")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("doctor", help="check the setup")
+    sub.add_parser("selftest", help="render a 2 second test video and measure it")
     p = sub.add_parser("list", help="all effects")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("info", help="one effect's parameters")
@@ -409,6 +424,8 @@ def main(argv=None):
     try:
         if args.cmd == "doctor":
             return doctor()
+        if args.cmd == "selftest":
+            return selftest()
         if args.cmd == "list":
             if args.json:
                 print(json.dumps([{k: v for k, v in s.items() if k != "fn"} for s in REGISTRY.values()], indent=1))

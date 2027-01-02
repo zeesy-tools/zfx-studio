@@ -297,4 +297,4 @@ Each one works in 9:16, 1:1 and 16:9. Settings for every effect are in the [cata
 - No speaker labels in the transcript.
 - It is not tested on Windows or Intel Macs.
 
-Questions: [FAQ](FAQ.md). Install: [README](../README.md#install).
+Questions: [FAQ](FAQ.md). Install: [guide](INSTALL.md).

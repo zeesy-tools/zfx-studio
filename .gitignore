@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 .zfx-cache/
 !docs/demos/*.mp4
+.venv-python/

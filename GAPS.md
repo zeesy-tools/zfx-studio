@@ -60,6 +60,16 @@ Work list, in order. To resume: start at the first row that is not `built`.
 - **Fixed: Urdu written down as English.** In hall recordings the speech model took Urdu for English and translated it, so captions showed words nobody said, or left it out. Each nine seconds are now
   judged by the model's own certainty and heard again as Urdu when it doubts. Three English accents still come out 98 to 100% right. Mixed talks take longer: 100 s took about 3.5 minutes with other work running.
 
+## Version 0.7.1 (2 January 2027): the install
+- **Two clean home folders on a MacBook M2**, both installing at the same time. With Python 3.12 and ffmpeg present: READY in 189 s. With no usable Python, no ffmpeg and no uv:
+  it brought all three, READY in 173 s. A second run took 2 to 3 s and changed nothing. Uninstalling removed the link and both environments and left the program.
+- **New:** `--dry-run`, `--prefix`, `--uninstall`, `--yes`, `--link`, `--no-link`; every package, uv and the speech model checked against a SHA-256; a failed install is undone;
+  a 2 second test video at the end. Nothing is linked into `~/.claude` without a yes.
+- **First download of a speech model** (the smallest one): downloaded, checked, ten spoken words written correctly; the second run did not go online for it.
+- **Fixed: usage reports.** onnxruntime, which finds the speech, reports usage to Microsoft by default; 0.7.0 did not switch that off although our pages said nothing is sent.
+  Now it is off: in a clean home folder its device number and report file are no longer made.
+- `tests/test_install.py` checks the promises that need no download. GitHub also installs on a bare Ubuntu without Python, ffmpeg or git.
+
 ## Known limits
 - The crop follows the largest face, even one on a screen behind the speaker.
 - Montage and shorts use rules: they do not understand pictures or meaning. Claude should look and read before you approve.
@@ -72,9 +82,10 @@ Work list, in order. To resume: start at the first row that is not `built`.
 ## Not tested yet
 0. **Stock search with a real key:** only the reading of the answers was tested. The four new styles were not rendered as full videos. Montage with songs without a clear beat.
 1. **By ear:** nobody has listened to the sounds, the ducking and the cut joints yet; they were only measured.
-2. **Model download** on first use.
+2. **Download of the larger speech models** from nothing; only the smallest was tried.
 3. **Real retakes** in real speech (only spoken by system voices so far); a poem's repeated line is offered as a retake, so always look before agreeing.
 4. **Object tracking and reframe** on people who walk about.
 5. **Most title, sticker, look and theme variations.** Only the default of each effect was looked at.
 6. **Linux by eye:** it passes the tests, but nobody has edited a real video there. Linux may need `libgl1 libegl1 libgles2`.
-7. **Windows, Intel Mac,** and the built-in ffmpeg fallback.
+7. **Linux inside Windows (WSL).** Windows itself and Intel Macs are not supported.
+8. **Other agents** than Claude Code.

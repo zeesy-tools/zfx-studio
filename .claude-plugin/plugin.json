@@ -1,7 +1,7 @@
 {
   "name": "zfx-studio",
   "description": "Free local video editor for Claude Code: auto captions (English, Roman Urdu, Urdu), long video to shorts, montage on the beat, silence cuts, 132 effects. Storyboard first, no API key.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "author": { "name": "Muhammad Zeeshan" },
   "license": "MIT",
   "repository": "https://github.com/zeesy-tools/zfx-studio",
